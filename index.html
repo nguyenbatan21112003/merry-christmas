@@ -79,14 +79,13 @@
   #hint.show{opacity:.85}
 
   /* Màn chạm để bắt đầu: một cú chạm này vừa mở nhạc vừa bắt đầu cảnh, vì trình duyệt không cho tự phát nhạc khi chưa chạm */
-  #start{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;cursor:pointer;
+  #start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;cursor:pointer;
     background:radial-gradient(ellipse at center,rgba(20,8,16,.55),rgba(0,0,0,.9));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
     opacity:0;pointer-events:none;transition:opacity .7s}
   #start.show{opacity:1;pointer-events:auto}
   #start .t{font-size:clamp(26px,7vw,44px);font-weight:700;letter-spacing:.04em;color:#ffe6ee;text-shadow:0 0 18px rgba(255,150,190,.8),0 0 42px rgba(255,120,170,.45);
     animation:stbeat 2.2s ease-in-out infinite}
   #start .s{font-size:clamp(14px,3.8vw,18px);color:#e9cbd6;opacity:.85}
-  #start .ring{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,200,220,.8);box-shadow:0 0 22px rgba(255,150,190,.6);animation:stbeat 2.2s ease-in-out infinite}
   @keyframes stbeat{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}
 
   /* Thẻ ảnh bay */
@@ -130,7 +129,7 @@
   <path class="slash" d="M4 3.2 20.8 20l-1.4 1.4L2.6 4.6z"/></svg>
 </button>
 <div id="hint">Chạm vào màn hình để bật nhạc 🔔</div>
-<div id="start" role="button" aria-label="Chạm để mở quà"><div class="ring"></div><div class="t">Chạm để mở quà</div><div class="s">Linh bật loa lên nhé</div></div>
+<div id="start" role="button" aria-label="Chạm để mở quà"><div class="t">Chạm để mở quà</div><div class="s">Linh bật loa lên nhé</div></div>
 
 <script>
 (() => {

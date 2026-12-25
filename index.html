@@ -10,7 +10,8 @@
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#fff;
     font-family:'Mali','Baloo 2','Quicksand','Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-  canvas#c{position:fixed;inset:0;display:block}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}   /* bắt buộc: không có thì màn hình dpr 2–3 (điện thoại) hiển thị canvas to gấp 2–3 lần và lệch góc */
+  html,body{touch-action:manipulation}
 
   /* Chú thích cạnh cây thông */
   #cap{position:fixed;opacity:0;transition:opacity .7s;pointer-events:none}

@@ -78,6 +78,17 @@
     opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 0 8px rgba(255,255,255,.4)}
   #hint.show{opacity:.85}
 
+  /* Màn chạm để bắt đầu: một cú chạm này vừa mở nhạc vừa bắt đầu cảnh, vì trình duyệt không cho tự phát nhạc khi chưa chạm */
+  #start{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;cursor:pointer;
+    background:radial-gradient(ellipse at center,rgba(20,8,16,.55),rgba(0,0,0,.9));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .7s}
+  #start.show{opacity:1;pointer-events:auto}
+  #start .t{font-size:clamp(26px,7vw,44px);font-weight:700;letter-spacing:.04em;color:#ffe6ee;text-shadow:0 0 18px rgba(255,150,190,.8),0 0 42px rgba(255,120,170,.45);
+    animation:stbeat 2.2s ease-in-out infinite}
+  #start .s{font-size:clamp(14px,3.8vw,18px);color:#e9cbd6;opacity:.85}
+  #start .ring{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,200,220,.8);box-shadow:0 0 22px rgba(255,150,190,.6);animation:stbeat 2.2s ease-in-out infinite}
+  @keyframes stbeat{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}
+
   /* Thẻ ảnh bay */
   .card{position:fixed;left:0;top:0;width:46px;height:46px;box-sizing:border-box;padding:3px;border-radius:12px;
     background:linear-gradient(135deg,#ffe6ee,#f4b3c7);box-shadow:0 0 16px rgba(255,150,190,.7),0 0 2px #fff inset;
@@ -119,6 +130,7 @@
   <path class="slash" d="M4 3.2 20.8 20l-1.4 1.4L2.6 4.6z"/></svg>
 </button>
 <div id="hint">Chạm vào màn hình để bật nhạc 🔔</div>
+<div id="start" role="button" aria-label="Chạm để mở quà"><div class="ring"></div><div class="t">Chạm để mở quà</div><div class="s">Linh bật loa lên nhé</div></div>
 
 <script>
 (() => {
@@ -680,16 +692,20 @@ const Music = (() => {
 const snd = $('#snd'), hint = $('#hint');
 let gestured = false;
 function setSnd(on) { snd.classList.toggle('off', !on); }
-snd.addEventListener('click', e => { e.stopPropagation(); gestured = true; hint.classList.remove('show'); setSnd(Music.toggle()); });
-// Tự phát ngay khi vào trang. Nếu trình duyệt chặn (chưa cho phép âm thanh), tự phát ở lần chạm / bấm phím đầu tiên.
+const startEl = $('#start');
+let started = false;
+function go() { if (started) return; started = true; startEl.classList.remove('show'); sequence(); }   // bắt đầu cảnh (đúng lúc nhạc bắt đầu)
+snd.addEventListener('click', e => { e.stopPropagation(); gestured = true; hint.classList.remove('show'); setSnd(Music.toggle()); go(); });
+// Thử tự phát nhạc ngay khi vào trang. Được thì chạy luôn; bị trình duyệt chặn thì hiện màn "Chạm để mở quà",
+// cú chạm đó mở nhạc và bắt đầu cảnh cùng lúc. (Trình duyệt chỉ cho phát tiếng sau click/touchend/phím, không phải touchstart.)
 function firstGesture(e) {
   if (gestured || (e.target && e.target.closest && e.target.closest('#snd'))) return;
-  gestured = true; hint.classList.remove('show'); Promise.resolve(Music.start()).then(ok => setSnd(ok !== false));
+  gestured = true; Promise.resolve(Music.start()).then(ok => setSnd(ok !== false)); go();
 }
-['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, firstGesture, { passive: true, once: false }));
+['click', 'touchend', 'keydown'].forEach(ev => addEventListener(ev, firstGesture, { passive: true }));
 Promise.resolve(Music.start()).then(ok => {
-  if (ok) { gestured = true; setSnd(true); }
-  else { setSnd(false); setTimeout(() => { if (!gestured) hint.classList.add('show'); }, 600); setTimeout(() => hint.classList.remove('show'), 9000); }
+  if (ok) { gestured = true; setSnd(true); go(); }
+  else { setSnd(false); startEl.classList.add('show'); }
 });
 
 /* ================= Khởi động ================= */
@@ -699,7 +715,7 @@ for (let i = 0; i < N; i++) { px[i] = tx[i] + (R() - 0.5) * W * 0.5; py[i] = ty[
 let rz;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { layout(); applyScene(true); ox = tox; oy = toy; }, 150); });
 requestAnimationFrame(frame);
-sequence();
+// sequence() chạy từ go(): ngay khi nhạc tự phát được, hoặc ở cú chạm đầu tiên
 })();
 </script>
 </body>
